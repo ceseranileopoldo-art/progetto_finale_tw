@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Area amministratore — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="admin-page content-section">
+  <p class="eyebrow">AREA RISERVATA</p>
+  <h1>Console amministratore</h1>
+  <p class="auth-subtitle">Gestisci verifiche, temi editoriali e catalogo Difesa.cast.</p>
+
+  <nav class="admin-shortcuts admin-dashboard-links" aria-label="Strumenti di amministrazione">
+    <a class="button button-primary" href="{{ url_for('amministrazione.nuovo_episodio') }}">
+      Carica un podcast
+    </a>
+    <a class="button button-outline" href="{{ url_for('amministrazione.admin_verifiche') }}">
+      Verifiche account <span class="count-pill">{{ richieste_in_attesa }}</span>
+    </a>
+    <a class="button button-outline" href="{{ url_for('amministrazione.admin_temi') }}">
+      Gestisci temi <span class="count-pill">{{ totale_temi }}</span>
+    </a>
+    <a class="button button-outline" href="{{ url_for('amministrazione.admin_contenuti') }}">
+      Gestisci episodi <span class="count-pill">{{ totale_episodi }}</span>
+    </a>
+  </nav>
+
+  <section class="profile-section" aria-labelledby="titolo-riservati">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">VISIBILI SOLO AGLI ACCOUNT VERIFICATI</p>
+        <h2 id="titolo-riservati">Contenuti riservati <span class="count-pill">{{ episodi_riservati|length }}</span></h2>
+      </div>
+    </div>
+
+    {% if episodi_riservati %}
+      <div class="admin-list">
+        {% for episodio in episodi_riservati %}
+          <article class="admin-card">
+            <div>
+              <h2>{{ episodio.titolo }}</h2>
+              <p>{{ episodio.forza_armata or 'Difesa' }} · {{ episodio.data_pubblicazione.strftime('%d.%m.%Y') }}</p>
+            </div>
+            <a class="button button-outline" href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">Apri →</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Nessun episodio è stato ancora impostato come riservato.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

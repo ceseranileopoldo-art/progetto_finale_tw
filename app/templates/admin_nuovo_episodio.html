@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Nuovo episodio — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="admin-page content-section">
+  <a class="back-link" href="{{ url_for('amministrazione.admin_contenuti') }}">← Torna agli episodi</a>
+  <p class="eyebrow">AMMINISTRAZIONE</p>
+  <h1>Carica un podcast</h1>
+  <p class="auth-subtitle">Carica un MP3 oppure un video: l'app salva i file, separa l'audio e calcola la durata.</p>
+
+  <div class="auth-card auth-card-wide">
+    <form class="auth-form" id="modulo-carica-episodio" method="post" enctype="multipart/form-data">
+      {% set episodio = None %}
+      {% include "_campi_episodio.html" %}
+
+      <div class="automatic-duration">
+        <span>Durata e risoluzione</span>
+        <small>Vengono rilevate automaticamente dal file caricato.</small>
+      </div>
+
+      <label for="file_media">File del podcast (MP3, MP4 o WebM)
+        <input id="file_media" name="file_media" type="file" accept="audio/mpeg,video/mp4,video/webm,.mp3,.mp4,.webm" required>
+        <small>Massimo 2 GB. Da MP4/WebM l'audio viene estratto; un MP3 viene pubblicato come solo audio.</small>
+      </label>
+
+      <label for="file_copertina">Copertina dal computer (facoltativa: JPG, PNG o WebP)
+        <input id="file_copertina" name="file_copertina" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+        <small>Massimo 15 MB. La copertina viene salvata insieme all'episodio e mostrata nelle card e nel player.</small>
+      </label>
+
+      <div class="upload-progress" id="avanzamento-caricamento" hidden aria-live="polite">
+        <div class="upload-progress-label">
+          <span id="stato-caricamento">Preparazione del caricamento…</span>
+          <span id="percentuale-caricamento">0%</span>
+        </div>
+        <progress id="barra-caricamento" max="100" value="0">0%</progress>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" name="riservato">
+        <span>Disponibile solo agli account verificati</span>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" name="in_evidenza">
+        <span>Metti in evidenza nel catalogo</span>
+      </label>
+
+      <div class="admin-actions">
+        <button class="button button-primary" type="submit">Salva episodio</button>
+        <a class="button button-outline" href="{{ url_for('amministrazione.admin_contenuti') }}">Annulla</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+<article class="episode-card" data-episode-id="{{ episodio.id }}">
+  <a class="cover-link" href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">
+    <div class="cover-art {% if not episodio.copertina_url %}cover-placeholder{% endif %}">
+      {% if episodio.copertina_url %}
+        <img src="{{ url_for('catalogo.media_copertina', episodio_id=episodio.id) }}" alt="Copertina: {{ episodio.titolo }}">
+      {% else %}
+        <div class="cover-texture"></div>
+        <span class="cover-title">{{ episodio.titolo }}</span>
+        <img class="cover-stamp-logo" src="{{ url_for('static', filename='logo_difesacast.svg') }}" alt="">
+      {% endif %}
+      <span class="media-badge {% if episodio.riservato %}badge-riservato{% endif %}">
+        {% if episodio.riservato %}CONTENUTO RISERVATO
+        {% elif episodio.tracce_video %}VIDEO + AUDIO
+        {% else %}AUDIO{% endif %}
+      </span>
+      <span class="play-overlay" aria-hidden="true">▶</span>
+    </div>
+  </a>
+  <div class="card-body">
+    <div class="card-meta">
+      <span>{{ episodio.forza_armata or 'Approfondimento' }}</span>
+      <span>{{ episodio.data_pubblicazione.strftime('%d.%m.%Y') }}</span>
+      {% if episodio.durata_minuti %}<span>{{ episodio.durata_minuti }} min</span>{% endif %}
+    </div>
+    <h3>
+      <a href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">{{ episodio.titolo }}</a>
+    </h3>
+    <div class="card-bottom">
+      <div class="card-tags">
+        {% for tema in episodio.temi[:2] %}<span>{{ tema.nome }}</span>{% endfor %}
+      </div>
+      <span class="views">◉ {{ '{:,}'.format(episodio.visualizzazioni).replace(',', '.') }}</span>
+    </div>
+    {% if utente %}
+      {% set salvato = episodio.id in salvati_ids %}
+      <button class="save-button {% if salvato %}is-saved{% endif %}"
+              data-save-id="{{ episodio.id }}"
+              aria-pressed="{{ 'true' if salvato else 'false' }}"
+              type="button">
+        {% if salvato %}✓ Salvato{% else %}+ Salva{% endif %}
+      </button>
+    {% else %}
+      <a class="save-button" href="{{ url_for('account.login') }}">Accedi per salvare</a>
+    {% endif %}
+  </div>
+</article>

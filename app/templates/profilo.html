@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Il mio profilo — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="profile-page content-section">
+  <header class="profile-heading">
+    <div>
+      <p class="eyebrow">AREA PERSONALE</p>
+      <h1>Ciao, {{ utente.username }}.</h1>
+      <p class="profile-email">{{ utente.email }}</p>
+    </div>
+    <span class="status-pill status-{{ 'admin' if utente.is_admin else utente.stato_verifica }}">
+      {% if utente.is_admin %}Amministratore
+      {% elif utente.stato_verifica == 'verificato' %}✓ Account verificato
+      {% elif utente.stato_verifica == 'in_attesa' %}Verifica in attesa
+      {% else %}Account civile{% endif %}
+    </span>
+  </header>
+
+  {% if utente.is_admin %}
+    <nav class="admin-shortcuts" aria-label="Strumenti amministratore">
+      <a class="button button-primary" href="{{ url_for('amministrazione.area_admin') }}">Vai alla console admin</a>
+    </nav>
+  {% elif utente.stato_verifica == 'in_attesa' %}
+    <aside class="notice-box">
+      <strong>Richiesta in revisione</strong>
+      <p>La richiesta verrà valutata da un amministratore. Nel frattempo puoi usare i contenuti pubblici.</p>
+    </aside>
+  {% elif utente.stato_verifica == 'civile' %}
+    <aside class="notice-box">
+      <strong>Vuoi accedere ai contenuti riservati?</strong>
+      <p>L'accesso si attiva solo dopo l'approvazione amministrativa.</p>
+      <form method="post" action="{{ url_for('account.richiedi_verifica') }}" class="request-verification-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>
+          Motivazione
+          <textarea name="nota_verifica" rows="3" minlength="10" maxlength="1000" required
+                    placeholder="Descrivi brevemente il tuo ruolo o il motivo della richiesta"></textarea>
+        </label>
+        <button class="button button-outline" type="submit">Richiedi verifica</button>
+      </form>
+    </aside>
+  {% endif %}
+
+  <section class="profile-section" aria-labelledby="titolo-riprendi">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">CONTINUA LA RIPRODUZIONE</p>
+        <h2 id="titolo-riprendi">Riprendi da dove hai lasciato</h2>
+      </div>
+    </div>
+    {% if continua %}
+      <div class="profile-list">
+        {% for progresso in continua %}
+          {% set episodio = progresso.episodio %}
+          {% set durata_secondi = (episodio.durata_minuti or 0) * 60 %}
+          {% set percentuale = ((progresso.posizione_secondi / durata_secondi) * 100)|int if durata_secondi else 5 %}
+          <article class="profile-item">
+            <div class="profile-item-art">
+              {% if episodio.copertina_url %}<img src="{{ url_for('catalogo.media_copertina', episodio_id=episodio.id) }}" alt="">
+              {% else %}<img class="profile-logo-fallback" src="{{ url_for('static', filename='logo_difesacast.svg') }}" alt="">{% endif %}
+            </div>
+            <div class="profile-item-info">
+              <p class="eyebrow">{{ episodio.forza_armata or 'DIFESA' }} · {{ progresso.aggiornato_il.strftime('%d.%m.%Y %H:%M') }}</p>
+              <h3><a href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">{{ episodio.titolo }}</a></h3>
+              <div class="progress-track"><span style="width: {{ [percentuale, 100]|min }}%"></span></div>
+              <small>Riprendi da {{ (progresso.posizione_secondi // 60)|int }}:{{ '%02d'|format(progresso.posizione_secondi|int % 60) }}</small>
+            </div>
+            <a class="button button-primary continue-button" href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">Riprendi →</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Quando inizi un episodio, lo ritrovi qui.</p>
+    {% endif %}
+  </section>
+
+  <section class="profile-section" aria-labelledby="titolo-salvati">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">LA TUA LIBRERIA</p>
+        <h2 id="titolo-salvati">Episodi salvati <span class="count-pill" id="saved-count">{{ salvati|length }}</span></h2>
+      </div>
+    </div>
+    <div class="profile-list {% if not salvati %}hidden{% endif %}" id="saved-list">
+      {% for episodio in salvati|sort(attribute='data_pubblicazione', reverse=True) %}
+        <article class="profile-item" data-saved-item="{{ episodio.id }}">
+          <div class="profile-item-art">
+            {% if episodio.copertina_url %}<img src="{{ url_for('catalogo.media_copertina', episodio_id=episodio.id) }}" alt="">
+            {% else %}<img class="profile-logo-fallback" src="{{ url_for('static', filename='logo_difesacast.svg') }}" alt="">{% endif %}
+          </div>
+          <div class="profile-item-info">
+            <p class="eyebrow">{{ episodio.forza_armata or 'DIFESA' }} · {{ episodio.data_pubblicazione.strftime('%d.%m.%Y') }}</p>
+            <h3><a href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">{{ episodio.titolo }}</a></h3>
+            <p>{{ episodio.durata_minuti or '—' }} min · {{ episodio.visualizzazioni }} visualizzazioni</p>
+          </div>
+          <div class="profile-item-actions">
+            <a class="button button-outline continue-button" href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=episodio.id) }}">Apri →</a>
+            <button class="button button-danger continue-button"
+                    data-save-id="{{ episodio.id }}"
+                    data-remove-on-unsave="true"
+                    aria-pressed="true"
+                    type="button">Rimuovi</button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="empty-state {% if salvati %}hidden{% endif %}" id="saved-empty">Non hai ancora salvato episodi. Usa «+ Salva» sulle card.</p>
+  </section>
+
+  <section class="profile-section" aria-labelledby="titolo-cronologia">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ATTIVITÀ RECENTE</p>
+        <h2 id="titolo-cronologia">Cronologia</h2>
+      </div>
+    </div>
+    {% if progressi %}
+      <div class="history-list">
+        {% for progresso in progressi %}
+          <a class="history-row" href="{{ url_for('catalogo.dettaglio_episodio', episodio_id=progresso.episodio.id) }}">
+            <span class="history-play">{% if progresso.completato %}✓{% else %}▶{% endif %}</span>
+            <span>
+              <strong>{{ progresso.episodio.titolo }}</strong>
+              <small>
+                {{ progresso.aggiornato_il.strftime('%d.%m.%Y alle %H:%M') }} ·
+                {% if progresso.completato %}Completato
+                {% else %}{{ (progresso.posizione_secondi // 60)|int }} min ascoltati{% endif %}
+              </small>
+            </span>
+            <span class="history-arrow">→</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">La cronologia comparirà dopo aver aperto un episodio.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

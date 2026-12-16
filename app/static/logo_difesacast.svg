@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Difesa.cast">
+  <rect x="18" y="12" width="9" height="76" fill="#1f5e3b"/>
+  <path d="M 35 16.5 L 43.5 16.5 A 33.5 33.5 0 0 1 43.5 83.5 L 35 83.5" fill="none" stroke="#1f5e3b" stroke-width="9"/>
+  <path d="M 35 32.5 L 43.5 32.5 A 17.5 17.5 0 0 1 43.5 67.5 L 35 67.5" fill="none" stroke="#1f5e3b" stroke-width="9"/>
+  <circle cx="42.5" cy="50" r="7.5" fill="#9e2a2b"/>
+</svg>

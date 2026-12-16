@@ -1,0 +1,41 @@
+{# Campi condivisi tra creazione e modifica episodio per evitare duplicazioni e incoerenze. #}
+{% set titolo_val = episodio.titolo if episodio else '' %}
+{% set descrizione_val = episodio.descrizione if episodio else '' %}
+{% set data_val = episodio.data_pubblicazione.isoformat() if episodio else oggi %}
+{% set forza_val = episodio.forza_armata if episodio else '' %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<label for="titolo">Titolo
+  <input id="titolo" name="titolo" maxlength="160" required value="{{ titolo_val }}">
+  <small>Se vuoi indicare il numero dell'episodio, scrivilo direttamente nel titolo.</small>
+</label>
+
+<label for="descrizione">Descrizione
+  <textarea id="descrizione" name="descrizione" rows="4" required>{{ descrizione_val }}</textarea>
+</label>
+
+<div class="form-columns">
+  <label for="data_pubblicazione">Data di pubblicazione
+    <input id="data_pubblicazione" name="data_pubblicazione" type="date" required value="{{ data_val }}">
+  </label>
+  <label for="forza_armata">Categoria o forza armata
+    <select id="forza_armata" name="forza_armata" required>
+      {% if not episodio %}<option value="">Seleziona una categoria</option>{% endif %}
+      {% for forza in forze_armate %}
+        <option value="{{ forza }}" {% if forza_val == forza %}selected{% endif %}>{{ forza }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</div>
+
+<fieldset class="tema-selezione">
+  <legend>Temi (facoltativi)</legend>
+  {% for tema in temi %}
+    <label class="check-row">
+      <input type="checkbox" name="tema_ids" value="{{ tema.id }}" {% if tema.id in temi_selezionati %}checked{% endif %}>
+      <span>{{ tema.nome }}</span>
+    </label>
+  {% else %}
+    <small>Non ci sono ancora temi. Puoi aggiungerli da <a href="{{ url_for('amministrazione.admin_temi') }}">Gestione temi</a>.</small>
+  {% endfor %}
+</fieldset>

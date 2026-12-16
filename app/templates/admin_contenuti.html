@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Gestione episodi — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="admin-page content-section">
+  <a class="back-link" href="{{ url_for('amministrazione.area_admin') }}">← Torna alla console admin</a>
+  <p class="eyebrow">AMMINISTRAZIONE</p>
+  <h1>Gestione episodi</h1>
+  <p class="auth-subtitle">Modifica, elimina o limita l'accesso agli episodi. I contenuti riservati sono visibili agli account verificati e agli amministratori.</p>
+
+  <div class="admin-shortcuts">
+    <a class="button button-primary" href="{{ url_for('amministrazione.nuovo_episodio') }}">Carica un nuovo episodio</a>
+  </div>
+
+  <form id="aggiorna-visibilita" method="post" action="{{ url_for('amministrazione.aggiorna_visibilita_episodi') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  </form>
+
+  <div class="admin-list">
+    {% for episodio in episodi %}
+      <article class="admin-card content-admin-card">
+        <div>
+          <h2>{{ episodio.titolo }}</h2>
+          <p>{{ episodio.forza_armata or 'Difesa' }} · {{ episodio.data_pubblicazione.strftime('%d.%m.%Y') }}</p>
+        </div>
+        <div class="admin-item-actions">
+          <label class="check-row">
+            <input type="checkbox" name="episodi_riservati" value="{{ episodio.id }}" form="aggiorna-visibilita" {% if episodio.riservato %}checked{% endif %}>
+            <span>Solo account verificati</span>
+          </label>
+          <a class="button button-outline" href="{{ url_for('amministrazione.modifica_episodio', episodio_id=episodio.id) }}">Modifica</a>
+          <form method="post"
+                action="{{ url_for('amministrazione.elimina_episodio', episodio_id=episodio.id) }}"
+                data-conferma-azione="Eliminare l'episodio «{{ episodio.titolo }}»? L'operazione non si può annullare.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-danger" type="submit">Elimina</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <p class="empty-state">Non ci sono episodi da gestire.</p>
+    {% endfor %}
+  </div>
+
+  {% if episodi %}
+    <p class="bulk-save-wrap"><button class="button button-outline" type="submit" form="aggiorna-visibilita">Salva visibilità</button></p>
+  {% endif %}
+</section>
+{% endblock %}

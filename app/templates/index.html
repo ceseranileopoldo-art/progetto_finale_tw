@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Difesa.cast — Podcast di difesa e geopolitica{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="titolo-hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="live-dot"></span> PODCAST SUL MONDO DELLA DIFESA NAZIONALE</p>
+    <h1 id="titolo-hero">Capire il presente per <em>anticipare il futuro.</em></h1>
+    <p class="hero-intro">
+      Approfondimenti su difesa, sicurezza e tecnologie che stanno
+      ridisegnando gli equilibri globali, con possibilità di scegliere per temi e Forza Armata.
+    </p>
+    <a class="button button-primary" href="#catalogo">Scopri gli episodi <span>↘</span></a>
+  </div>
+  <div class="hero-visual">
+    <img src="{{ url_for('static', filename='preview_tech_hero.png') }}"
+         alt="Difesa: Esercito, Carabinieri, Marina e Aeronautica">
+  </div>
+</section>
+
+{% set sezioni_carosello = [
+  ('in-evidenza', 'DA NON PERDERE', 'In evidenza', 'featured-track', in_evidenza),
+  ('popolari', 'SCELTI DALLA COMMUNITY', 'Più ascoltati', 'popular-track', popolari)
+] %}
+{% for id_sezione, soprattitolo, titolo, id_carosello, episodi in sezioni_carosello %}
+<section class="content-section {% if id_sezione == 'popolari' %}section-popular{% endif %}" id="{{ id_sezione }}">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ soprattitolo }}</p>
+      <h2>{{ titolo }} <span class="heading-line"></span></h2>
+    </div>
+    <div class="carousel-controls">
+      <button class="circle-button" data-scroll="{{ id_carosello }}" data-direction="-1" type="button" aria-label="Scorri indietro">←</button>
+      <button class="circle-button" data-scroll="{{ id_carosello }}" data-direction="1" type="button" aria-label="Scorri avanti">→</button>
+    </div>
+  </div>
+  <div class="episode-track" id="{{ id_carosello }}">
+    {% for episodio in episodi %}
+      {% include "_scheda_episodio.html" %}
+    {% else %}
+      <p class="empty-state">Nessun episodio disponibile.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="content-section explore-section" id="catalogo" data-per-pagina="{{ per_pagina }}">
+  <div class="section-heading explore-heading">
+    <div>
+      <p class="eyebrow">TROVA LA TUA PROSPETTIVA</p>
+      <h2>Esplora <span class="heading-line"></span></h2>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <span class="sr-only">Cerca un episodio</span>
+      <input id="search-input" type="search" placeholder="Cerca un episodio..." autocomplete="off">
+    </label>
+    <label class="select-wrap">
+      <span class="sr-only">Filtra per forza armata</span>
+      <select id="force-filter">
+        <option value="">Tutte le forze armate</option>
+        {% for forza in forze_armate %}<option value="{{ forza }}">{{ forza }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="topic-chips" id="topic-chips" role="group" aria-label="Filtra per tema">
+    <button class="chip active" data-topic="" aria-pressed="true" type="button">Tutti i temi</button>
+    {% for tema in temi %}
+      <button class="chip" data-topic="{{ tema.slug }}" aria-pressed="false" type="button">{{ tema.nome }}</button>
+    {% endfor %}
+  </div>
+
+  <p class="results-label" id="results-count" aria-live="polite">
+    {% if totale_episodi == 1 %}1 episodio
+    {% elif esplora|length < totale_episodi %}Mostrati {{ esplora|length }} di {{ totale_episodi }} episodi
+    {% else %}{{ totale_episodi }} episodi{% endif %}
+  </p>
+
+  <div class="episode-grid" id="explore-grid">
+    {% for episodio in esplora %}
+      {% include "_scheda_episodio.html" %}
+    {% endfor %}
+  </div>
+
+  <div class="load-more-wrap {% if not ha_altri_episodi %}hidden{% endif %}" id="load-more-wrap">
+    <button class="button button-outline" id="load-more-button" type="button">Mostra altri episodi</button>
+  </div>
+
+  <p class="empty-state {% if esplora %}hidden{% endif %}" id="empty-results">
+    Nessun episodio trovato. Prova a cambiare i filtri.
+  </p>
+</section>
+{% endblock %}

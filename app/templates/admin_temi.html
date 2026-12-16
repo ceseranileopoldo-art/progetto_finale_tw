@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Gestione temi — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="admin-page content-section">
+  <a class="back-link" href="{{ url_for('amministrazione.area_admin') }}">← Torna alla console admin</a>
+  <p class="eyebrow">AMMINISTRAZIONE</p>
+  <h1>Gestione temi</h1>
+  <p class="auth-subtitle">I temi compaiono come filtri nella sezione Esplora e possono essere associati a più episodi.</p>
+
+  <div class="auth-card auth-card-wide">
+    <form class="auth-form" method="post" action="{{ url_for('amministrazione.admin_temi') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="nome-tema">
+        Nuovo tema
+        <input id="nome-tema" name="nome" type="text" required minlength="2" maxlength="100"
+               placeholder="Es. Cyber e Sicurezza, Geopolitica, Difesa Aerea">
+      </label>
+      <div class="admin-actions">
+        <button class="button button-primary" type="submit">Aggiungi tema</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-list">
+    {% for tema in temi %}
+      <article class="admin-card">
+        <div>
+          <h2>{{ tema.nome }}</h2>
+          <p>{{ tema.episodi|length }} {{ 'episodio collegato' if tema.episodi|length == 1 else 'episodi collegati' }}</p>
+        </div>
+        <form method="post"
+              action="{{ url_for('amministrazione.elimina_tema', tema_id=tema.id) }}"
+              data-conferma-azione="Eliminare il tema «{{ tema.nome }}»? Verrà rimosso dagli episodi associati.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-danger" type="submit">Elimina</button>
+        </form>
+      </article>
+    {% else %}
+      <p class="empty-state">Non ci sono ancora temi nel catalogo. Aggiungine uno qui sopra oppure esegui <code>flask seed-temi</code>.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

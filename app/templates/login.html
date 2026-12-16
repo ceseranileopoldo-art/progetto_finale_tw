@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Accedi — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <p class="eyebrow">BENTORNATO</p>
+    <h1>Accedi al tuo spazio.</h1>
+    <p class="auth-subtitle">Salva gli episodi e riprendi l'ascolto da dove ti eri fermato.</p>
+
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+
+      <label>
+        Email
+        <input type="email" name="email" required autocomplete="email"
+               value="{{ request.form.get('email', '') }}">
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+
+      <button class="button button-primary auth-submit" type="submit">Accedi <span>→</span></button>
+    </form>
+
+    <p class="auth-switch">Non hai un account? <a href="{{ url_for('account.registrati') }}">Registrati</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ codice }} · {{ titolo }} — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <p class="eyebrow">ERRORE {{ codice }}</p>
+    <h1>{{ titolo }}</h1>
+    <p class="auth-subtitle">{{ messaggio }}</p>
+    <div class="admin-actions">
+      <a class="button button-primary" href="{{ url_for('catalogo.index') }}">Torna al catalogo</a>
+      {% if codice in (401, 403) and not utente %}
+        <a class="button button-outline" href="{{ url_for('account.login') }}">Accedi</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ episodio.titolo }} — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="episode-page">
+  <a class="back-link" href="{{ url_for('catalogo.index') }}">← Torna agli episodi</a>
+  <div class="player-shell {% if not episodio.tracce_video %}solo-audio{% endif %}" id="player-shell">
+    <div class="player-stage" id="player-stage">
+      {% set url_audio = url_for('catalogo.media_audio', episodio_id=episodio.id) %}
+      {% if episodio.tracce_video %}
+        {% set prima_traccia = episodio.tracce_video[0] %}
+        {% set url_primo_video = url_for('catalogo.media_video', episodio_id=episodio.id, track_id=prima_traccia.id) %}
+        <video
+          id="media-player"
+          controls
+          playsinline
+          preload="metadata"
+          poster="{% if episodio.copertina_url %}{{ url_for('catalogo.media_copertina', episodio_id=episodio.id) }}{% endif %}"
+          data-episode-id="{{ episodio.id }}"
+          data-episode-title="{{ episodio.titolo }}"
+          data-episode-duration="{{ (episodio.durata_minuti or 0) * 60 }}"
+          data-resume-seconds="{{ progresso.posizione_secondi if progresso and not progresso.completato else 0 }}"
+          data-resume-completed="{{ 'true' if progresso and progresso.completato else 'false' }}">
+          <source src="{{ url_primo_video }}">
+          Il browser non supporta la riproduzione video.
+        </video>
+      {% else %}
+        <div class="audio-stage">
+          <div class="audio-cover">
+            {% if episodio.copertina_url %}
+              <img src="{{ url_for('catalogo.media_copertina', episodio_id=episodio.id) }}" alt="Copertina: {{ episodio.titolo }}">
+            {% else %}
+              <img class="audio-logo-fallback" src="{{ url_for('static', filename='logo_difesacast.svg') }}" alt="Difesa.cast">
+            {% endif %}
+          </div>
+          <div class="audio-info">
+            <h2>{{ episodio.titolo }}</h2>
+          </div>
+          <audio
+            id="media-player"
+            controls
+            preload="metadata"
+            data-episode-id="{{ episodio.id }}"
+            data-episode-title="{{ episodio.titolo }}"
+            data-episode-duration="{{ (episodio.durata_minuti or 0) * 60 }}"
+            data-resume-seconds="{{ progresso.posizione_secondi if progresso and not progresso.completato else 0 }}"
+            data-resume-completed="{{ 'true' if progresso and progresso.completato else 'false' }}">
+            <source src="{{ url_audio }}">
+            Il browser non supporta la riproduzione audio.
+          </audio>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="player-toolbar">
+      {% if progresso and not progresso.completato and progresso.posizione_secondi > 1 %}
+        <span class="resume-hint">
+          Riprenderai da {{ (progresso.posizione_secondi // 60)|int }}:{{ '%02d'|format(progresso.posizione_secondi|int % 60) }}
+        </span>
+      {% endif %}
+
+      {% if episodio.tracce_video|length > 1 %}
+        <div class="player-control resolution-control">
+          <label for="resolution-select">Risoluzione</label>
+          <select id="resolution-select">
+            {% for traccia in episodio.tracce_video %}
+              {% set url_traccia = url_for('catalogo.media_video', episodio_id=episodio.id, track_id=traccia.id) %}
+              <option value="{{ url_traccia }}" {% if loop.first %}selected{% endif %}>
+                {{ traccia.risoluzione }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="player-control">
+        <label for="speed-select">Velocità</label>
+        <select id="speed-select">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+      </div>
+
+      {% if episodio.tracce_video %}
+        <button class="audio-toggle" id="audio-toggle"
+                data-audio-url="{{ url_audio }}"
+                data-mode="video"
+                aria-pressed="false"
+                type="button">
+          ♫ <span>Passa a solo audio</span>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <article class="episode-detail">
+    <div class="detail-main">
+      <p class="eyebrow">
+        {{ episodio.forza_armata or 'DIFESA' }}
+        {% if episodio.riservato %}· CONTENUTO VERIFICATO{% endif %}
+      </p>
+      <h1>{{ episodio.titolo }}</h1>
+      <div class="detail-meta">
+        <span>{{ episodio.data_pubblicazione|data_italiana }}</span>
+        {% if episodio.durata_minuti %}<span>{{ episodio.durata_minuti }} {{ 'minuto' if episodio.durata_minuti == 1 else 'minuti' }}</span>{% endif %}
+        <span>◉ {{ '{:,}'.format(episodio.visualizzazioni).replace(',', '.') }} visualizzazioni</span>
+      </div>
+      <p class="detail-description">{{ episodio.descrizione }}</p>
+      <div class="detail-tags">
+        {% for tema in episodio.temi %}<span class="chip">{{ tema.nome }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <aside class="detail-aside">
+      {% if utente %}
+        <button class="save-button detail-save {% if salvato %}is-saved{% endif %}"
+                data-save-id="{{ episodio.id }}"
+                aria-pressed="{{ 'true' if salvato else 'false' }}"
+                type="button">
+          {% if salvato %}✓ Salvato{% else %}+ Salva episodio{% endif %}
+        </button>
+      {% else %}
+        <a class="save-button detail-save" href="{{ url_for('account.login') }}">Accedi per salvare</a>
+      {% endif %}
+    </aside>
+  </article>
+</section>
+{% endblock %}

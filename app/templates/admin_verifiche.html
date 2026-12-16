@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Verifiche account — Difesa.cast{% endblock %}
+
+{% block content %}
+<section class="admin-page content-section">
+  <a class="back-link" href="{{ url_for('amministrazione.area_admin') }}">← Torna alla console admin</a>
+  <p class="eyebrow">AMMINISTRAZIONE</p>
+  <h1>Verifiche account</h1>
+  <p class="auth-subtitle">Valuta le richieste in attesa oppure gestisci gli account già verificati.</p>
+
+  <section class="profile-section" aria-labelledby="titolo-richieste">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">IN ATTESA DI VALUTAZIONE</p>
+        <h2 id="titolo-richieste">Richieste pendenti <span class="count-pill">{{ richieste|length }}</span></h2>
+      </div>
+    </div>
+
+    {% if richieste %}
+      <div class="admin-list">
+        {% for richiesta in richieste %}
+          {% set data_richiesta = richiesta.richiesta_verifica_il or richiesta.creato_il %}
+          <article class="admin-card">
+            <div>
+              <h2>{{ richiesta.username }}</h2>
+              <p>{{ richiesta.email }} · richiesta inviata il {{ data_richiesta.strftime('%d.%m.%Y') }}</p>
+              <blockquote>{{ richiesta.richiesta_verifica or 'Nessuna motivazione fornita.' }}</blockquote>
+            </div>
+            <div class="admin-actions">
+              <form method="post" action="{{ url_for('amministrazione.decidi_verifica_utente', utente_id=richiesta.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button button-primary" name="decisione" value="approva" type="submit">Approva</button>
+              </form>
+              <form method="post" action="{{ url_for('amministrazione.decidi_verifica_utente', utente_id=richiesta.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button button-outline" name="decisione" value="rifiuta" type="submit">Rifiuta</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Non ci sono richieste in attesa.</p>
+    {% endif %}
+  </section>
+
+  <section class="profile-section" aria-labelledby="titolo-verificati">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ACCESSO ATTIVO AI CONTENUTI RISERVATI</p>
+        <h2 id="titolo-verificati">Account verificati <span class="count-pill">{{ verificati|length }}</span></h2>
+      </div>
+    </div>
+
+    {% if verificati %}
+      <div class="admin-list">
+        {% for account_ver in verificati %}
+          <article class="admin-card">
+            <div>
+              <h2>{{ account_ver.username }}</h2>
+              <p>{{ account_ver.email }} · registrato il {{ account_ver.creato_il.strftime('%d.%m.%Y') }}</p>
+            </div>
+            <form method="post"
+                  action="{{ url_for('amministrazione.revoca_verifica_utente', utente_id=account_ver.id) }}"
+                  data-conferma-azione="Revocare la verifica dell'account «{{ account_ver.username }}»?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-danger" type="submit">Revoca verifica</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Nessun account verificato al momento.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
