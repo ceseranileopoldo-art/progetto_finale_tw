@@ -202,6 +202,8 @@ def invia_media_locale(percorso_locale: str, mimetype: str | None = None):
         abort(404)
 
     tipo_media = mimetype or mimetypes.guess_type(nome_file)[0]
+    #conditional=True abilita cache HTTP (304) e Range Requests (206 Partial Content),
+    # indispensabili ai player <audio>/<video> per fare seek avanti/indietro e riprendere da una posizione salvata.
     return send_from_directory(cartella, nome_file, mimetype=tipo_media, conditional=True)
 
 
